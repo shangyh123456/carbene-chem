@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>分报告③ 家族扩张 ｜ 卡宾化学 · 第二组</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="report-3">
+<div id="prog"></div>
+
+<header>
+  <div class="hd">
+    <div class="brand">卡宾化学<small>现代化学创新思维训练 · 第二组</small></div>
+    <nav id="nav"></nav>
+    <button id="qbtn">🔍 搜索全站 <span style="opacity:.6">/</span></button>
+    <button id="aibtn">💬 AI 问答</button>
+  </div>
+</header>
+
+<main id="main"></main>
+
+<footer>
+  <b>卡宾化学 · 主题展示网站</b><br>
+  全部内容依据 <span class="en">Bellotti, P.; Koy, M.; Hopkinson, M. N.; Glorius, F. <i>Nat. Rev. Chem.</i> <b>2021</b>, <i>5</i>, 711−725.</span>（DOI: 10.1038/s41570-021-00321-1）整理<br>
+  图片为综述原图（600 dpi 提取），点击可放大 ｜ 每个事实点与图均标注原文献出处<br>
+  现代化学创新思维训练 · 第二组
+</footer>
+
+<div id="qv">
+  <div class="qbox">
+    <div class="qin">
+      <span style="border:none;font-size:18px">🔍</span>
+      <input id="qi" placeholder="搜索全站内容：TEP、CAAC、Breslow、表面修饰、25 kcal…" autocomplete="off">
+      <span>Esc 关闭</span>
+    </div>
+    <div id="qres"></div>
+  </div>
+</div>
+
+<div id="lb"><span class="x">×</span><img id="lbi" alt=""><div class="cap" id="lbc"></div></div>
+
+<div id="cp">
+  <div class="t">原文献出处</div>
+  <div class="r" id="cpr"></div>
+  <div class="d"><span id="cpd"></span><button id="cpc">复制引用</button></div>
+</div>
+
+<!-- ===================== AI 问答抽屉 ===================== -->
+<div id="ai">
+  <div class="ah">
+    <span>💬</span>
+    <span class="t">AI 问答</span>
+    <span class="m" id="aimode">抽取模式 · 零越界</span>
+    <span class="x" id="aix">×</span>
+  </div>
+  <div id="ailog"></div>
+  <div id="aifoot">
+    <div id="aiprev" style="display:none;padding:8px 13px 0;align-items:center;gap:8px">
+      <img id="aiprevimg" alt="待发送图片" style="max-height:64px;max-width:120px;border:1px solid var(--line2);border-radius:8px">
+      <span style="font-size:12px;color:var(--ink3)" id="aiprevtxt"></span>
+      <button id="aiprevx" style="border:1px solid var(--line2);background:#fff;border-radius:6px;padding:2px 8px;font-size:12px;cursor:pointer;color:var(--ink3)">移除</button>
+    </div>
+    <div id="airow">
+      <button id="aiimg" title="上传图片（也可直接粘贴 / Ctrl+V）" style="border:1px solid var(--line2);background:#fff;border-radius:10px;padding:0 10px;font-size:17px;cursor:pointer;color:var(--blue2)">📎</button>
+      <textarea id="aiin" rows="1" placeholder="就本网站内容提问，例如：卡宾为什么能稳定存在？（可 📎 或粘贴图片）"></textarea>
+      <button id="aisend">发送</button>
+    </div>
+    <input type="file" id="aifile" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none">
+    <div id="aitools">
+      <button id="aitest">🔧 一键自检</button>
+      <button id="ainew">🆕 新对话</button>
+      <button id="aiexp">导出记录</button>
+      <button id="aiclr">清空记录</button>
+      <button id="aicfgt">⚙ 模型设置</button>
+      <span id="aistat"></span>
+    </div>
+    <div id="aicfg">
+      <label class="lbl">服务商（选后自动填地址）</label>
+      <select id="ai-prov" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px;margin-top:5px"></select>
+      <label class="lbl">API 地址</label><input id="ai-base" placeholder="https://llmapi.paratera.com/v1">
+      <label class="lbl">API Key</label><input id="ai-key" type="password" placeholder="留空则始终使用抽取模式（零越界）">
+      <label class="lbl">模型</label><input id="ai-model" placeholder="GLM-4V-Flash">
+      <label class="lbl">回答范围 —— AI 可以用哪些知识</label>
+      <select id="ai-scope" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px;margin-top:5px">
+        <option value="model">① 网站优先，站内没有就用模型知识补 —— 默认 · 答案会标注来源</option>
+        <option value="site">② 仅网站内容 —— 严格零越界（答辩 / 老师要求② 时用）</option>
+        <option value="web">③ 网站 + 联网检索 —— 需服务商支持搜索</option>
+      </select>
+      <div id="ai-webbox" style="display:none">
+        <label class="lbl">联网检索参数（JSON · 会随请求一起发给服务商）</label>
+        <select id="ai-searchpreset" style="width:100%;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:12.5px;margin-top:5px">
+          <option value="">— 选一个预设（可再手改）—</option>
+          <option value="zhipu">智谱 GLM：tools.web_search</option>
+          <option value="dashscope">阿里云百炼：enable_search</option>
+          <option value="moonshot">Moonshot：$web_search</option>
+          <option value="paratera">并行智算云：enable_search</option>
+          <option value="empty">不发送任何联网参数</option>
+        </select>
+        <input id="ai-search" placeholder='例如 {"enable_search": true} · 留空则不发送'>
+        <div class="hint"><b>浏览器自身无法抓取网页</b>（跨域限制），联网检索必须由<b>服务商</b>支持；
+          上面填的参数会原样合并进请求体。若服务商不支持，模型只会用它自己的知识。</div>
+      </div>
+      <div class="hint" id="ai-note"></div>
+      <label class="lbl">看图模型（仅在你上传图片时使用；需支持视觉的模型）</label>
+      <input id="ai-vmodel" placeholder="deepseek-flash">
+      <label class="lbl" style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer">
+        <input type="checkbox" id="ai-mem" style="width:auto;margin:0"> 记住上文（多轮追问时把最近几轮一起发给模型）
+      </label>
+      <div class="hint">「仅网站内容」档下，上文里模型的措辞会被替换成<b>该轮检索到的网站原文</b>，
+        这样上下文始终限定在网站内容内，不破坏零越界。</div>
+      <div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button id="aiping" style="font-family:inherit;font-size:12.5px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--blue2)">测试连接</button>
+        <button id="aisave" style="font-family:inherit;font-size:12.5px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer">保存设置</button>
+        <button id="aireset" style="font-family:inherit;font-size:12.5px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink3)">恢复默认</button>
+      </div>
+      <div class="hint" id="aipingout"></div>
+      <div class="hint">不填 Key 也能用：问答会在<b>抽取模式</b>下工作，答案逐字取自已核实的网站原文，<b>越界概率为 0</b>。</div>
+    </div>
+  </div>
+</div>
+
+
+<script src="assets/content.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
