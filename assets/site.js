@@ -792,6 +792,46 @@ const AI = (() => {
   $el('aibtn').onclick = open;
   $el('aix').onclick = () => ai.classList.remove('on');
 
+  /* ---------- 抽屉宽度可拉伸 ---------- */
+  (function initAiResize(){
+    const rz = $el('airesize');
+    if (!rz) return;
+    const KEY = 'aiqa_w', MIN = 320, DEF = 430;
+    const maxW = () => Math.min(Math.round(window.innerWidth * 0.92), 1200);
+    // 恢复上次宽度（窄屏不恢复，避免盖满）
+    try {
+      const saved = +localStorage.getItem(KEY);
+      if (saved && window.innerWidth > 640) ai.style.width = Math.max(MIN, Math.min(maxW(), saved)) + 'px';
+    } catch (e) {}
+    let dragging = false, startX = 0, startW = 0;
+    rz.addEventListener('pointerdown', e => {
+      dragging = true; startX = e.clientX; startW = ai.getBoundingClientRect().width;
+      try { rz.setPointerCapture(e.pointerId); } catch (err) {}
+      document.body.style.userSelect = 'none';
+      e.preventDefault();
+    });
+    rz.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      // 从右向左拖动 = 变宽
+      const w = Math.max(MIN, Math.min(maxW(), startW + (startX - e.clientX)));
+      ai.style.width = w + 'px';
+    });
+    const stop = e => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = '';
+      try { rz.releasePointerCapture(e.pointerId); } catch (err) {}
+      try { localStorage.setItem(KEY, Math.round(ai.getBoundingClientRect().width)); } catch (err) {}
+    };
+    rz.addEventListener('pointerup', stop);
+    rz.addEventListener('pointercancel', stop);
+    // 双击恢复默认宽度
+    rz.addEventListener('dblclick', () => {
+      ai.style.width = DEF + 'px';
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    });
+  })();
+
   /* ---------- 图片上传（点选 / 拖入 / 粘贴）---------- */
   let pendingImg = null;
   function setPendingImg(dataUrl){
