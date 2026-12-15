@@ -833,6 +833,19 @@ const AI = (() => {
 
   function esc(s){ return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 
+  /* 轻量 Markdown 渲染：模型会把回答写成 **加粗**、`代码`、### 小标题、- 列表，
+     之前直接 esc 后原样显示，页面上满屏 ** 和 ###（看起来像"字体显示坏了"）。
+     先 esc 再替换成我们自己的标签，保证不会引入 HTML 注入。 */
+  function fmt(s){
+    let h = esc(String(s == null ? '' : s));
+    h = h.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');          // **加粗**
+    h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>');          // `代码`
+    h = h.replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>');           // ### 标题
+    h = h.replace(/^\s*[-•]\s+/gm, '· ');                       // - 列表 → ·
+    h = h.replace(/^\s*(\d+)\.\s+/gm, '$1. ');                  // 保留有序列表
+    return h;
+  }
+
   function bubble(cls, html){
     const d = document.createElement('div');
     d.className = 'aim ' + cls; d.innerHTML = html;
@@ -979,7 +992,7 @@ const AI = (() => {
           ? `仅网站内容 · 逐句溯源校验${nbad ? '（' + nbad + ' 句未通过）' : '（全部通过）'}`
           : `${esc(tag)} · 已配模型`;
         w.innerHTML = `<div class="mt">${head}</div>
-          <div class="bd">${esc(r.text)}</div>${warn}<div>${jumps}</div>${basis}`;
+          <div class="bd">${fmt(r.text)}</div>${warn}<div>${jumps}</div>${basis}`;
         log.querySelectorAll('.jump').forEach(j => j.onclick = () => jumpTo(j.dataset.id));
         AI.push(q, r.text, ids, scope);
         if (useMem) AI.pushHist({q: q, a: r.text,
